@@ -1,0 +1,11 @@
+{
+  "appId": "ru.repa.app",
+  "appName": "REPA",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInsetAdjustmentBehavior": "automatic"
+  }
+}

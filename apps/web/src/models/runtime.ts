@@ -21,7 +21,7 @@ function toHex(buffer: ArrayBuffer): string {
     .join("");
 }
 
-async function fetchVerified(url: string, expected: string): Promise<ArrayBuffer> {
+export async function fetchVerified(url: string, expected: string): Promise<ArrayBuffer> {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`не удалось скачать ${url}: HTTP ${response.status}`);

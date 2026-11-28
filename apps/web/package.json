@@ -1,9 +1,9 @@
 {
-  "name": "@roomplanner/web",
+  "name": "@repa/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Веб-клиент RoomPlanner: React, TypeScript, Vite",
+  "description": "Веб-клиент REPA: React, TypeScript, Vite",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
@@ -15,7 +15,10 @@
     "prebuild": "npm run models:sync",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cap:sync": "npm run build && cap sync",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
     "onnxruntime-web": "1.31.1",
@@ -23,6 +26,10 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",

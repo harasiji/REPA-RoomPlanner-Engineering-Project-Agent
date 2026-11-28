@@ -5,6 +5,7 @@
 //! **[РЕАЛИЗОВАНО]** сборка через `wasm-pack --target web`; контракт `web-bridge/v1`.
 //! **[ПЛАНИРУЕТСЯ]** передача нейтральных структур вывода моделей в Rust.
 
+use layout_engine::{generate_layouts, LayoutInput, LayoutResult};
 use wasm_bindgen::prelude::*;
 
 /// Версия публичного контракта, чтобы frontend мог проверить совместимость.
@@ -38,6 +39,18 @@ pub fn room_area_m2(width_mm: i64, depth_mm: i64) -> Result<f64, JsValue> {
 #[wasm_bindgen]
 pub fn mm_to_cm(mm: i64) -> f64 {
     mm as f64 / 10.0
+}
+
+/// Генерация вариантов расстановки. Вход и выход — JSON с размерами в миллиметрах.
+/// Возвращение JSON вместо множества мелких биндингов сохраняет типобезопасность
+/// контракта: frontend разбирает структуру, описанную в `layout-engine`.
+#[wasm_bindgen]
+pub fn generate_layouts_json(input_json: &str) -> Result<String, JsValue> {
+    let input: LayoutInput = serde_json::from_str(input_json)
+        .map_err(|error| JsValue::from_str(&format!("некорректный вход расстановки: {error}")))?;
+    let result: LayoutResult = generate_layouts(&input);
+    serde_json::to_string(&result)
+        .map_err(|error| JsValue::from_str(&format!("ошибка сериализации результата: {error}")))
 }
 
 /// Проверка, что предмет с габаритами и зазором помещается в комнату.
