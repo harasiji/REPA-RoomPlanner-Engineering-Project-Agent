@@ -6,7 +6,8 @@ export type ScreenId =
   | "catalog"
   | "estimate"
   | "dimensions"
-  | "suggestions";
+  | "suggestions"
+  | "models";
 
 export interface NavProps {
   onNavigate: (screen: ScreenId) => void;

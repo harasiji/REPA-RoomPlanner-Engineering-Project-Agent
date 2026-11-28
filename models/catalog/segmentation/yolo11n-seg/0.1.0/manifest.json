@@ -2,12 +2,14 @@
   "name": "yolo11n-seg",
   "task": "segmentation",
   "version": "0.1.0",
-  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "source": "https://github.com/ultralytics/ultralytics (yolo11n-seg.pt)",
+  "sha256": "dcbabbdc3d9ef9d52d0fd0178d2fcc9558a18d59257001da4c474e841385203b",
+  "artifact_path": "models/artifacts/segmentation/yolo11n-seg/0.1.0/model.onnx",
+  "opset": 19,
+  "source": "https://huggingface.co/mobilint/YOLO11n-seg/resolve/main/yolo11n-seg.onnx",
   "license": "AGPL-3.0",
-  "input_schema": "rgb-image/v1",
-  "output_schema": "masks/v1",
+  "input_schema": "rgb-image/v1: float32 [batch,3,640,640]",
+  "output_schema": "masks/v1: детекты и маски-прототипы",
   "calibrated": false,
   "validation_status": "not_validated",
-  "notes": "Кандидат на сегментацию мебели и проёмов. Веса и ONNX не загружены, sha256 — заглушка. AGPL-3.0 требует правовой проверки перед коммерческим использованием."
+  "notes": "Локальный ONNX-артефакт загружен, sha256 реальный. AGPL-3.0 требует правовой проверки перед коммерческим использованием. Вход/выход проверены onnx.checker и загрузкой сессии в браузере; калибровка и сравнение с PyTorch-эталоном не выполнялись."
 }

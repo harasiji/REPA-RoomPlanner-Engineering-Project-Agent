@@ -26,6 +26,8 @@ coverage/
 .vite/
 *.tsbuildinfo
 apps/web/generated/
+apps/web/public/models/
+apps/web/public/ort/
 
 # Локальные секреты и конфиги
 .env

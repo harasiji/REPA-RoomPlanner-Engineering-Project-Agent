@@ -760,3 +760,63 @@ button {
   color: var(--muted);
   font-size: 12px;
 }
+
+.screen-note {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.model-card > strong {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.model-card > span,
+.model-card > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.model-result {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.model-result strong {
+  color: var(--green);
+  font-size: 13px;
+}
+
+.model-result--ok {
+  background: #E9EFDD;
+}
+
+.model-result--error {
+  background: #F6E1DC;
+}
+
+.model-result--ok b {
+  color: var(--green);
+}
+
+.model-result--error b,
+.model-result__error {
+  color: #9A3B2A;
+}

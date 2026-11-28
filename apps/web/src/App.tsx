@@ -11,6 +11,7 @@ import {
   ProjectsScreen,
   SuggestionsScreen,
 } from "./ui/screens";
+import { ModelsScreen } from "./ui/models-screen";
 import type { NavProps, ScreenId } from "./ui/model";
 
 interface ScreenDefinition {
@@ -27,12 +28,14 @@ const SCREENS: Record<ScreenId, ScreenDefinition> = {
   estimate: { label: "Смета", render: EstimateScreen },
   dimensions: { label: "Размеры", render: DimensionsScreen },
   suggestions: { label: "Предложения", render: SuggestionsScreen },
+  models: { label: "Модели и ядро", render: ModelsScreen },
 };
 
 const SCREEN_IDS = Object.keys(SCREENS) as ScreenId[];
 
 export function App() {
   const [screen, setScreen] = useState<ScreenId>("projects");
+  const Screen = SCREENS[screen].render;
 
   return (
     <div className="app">
@@ -40,8 +43,8 @@ export function App() {
         <p className="eyebrow">RoomPlanner · UI-прототип</p>
         <h1>Экраны приложения</h1>
         <p>
-          Статическая разметка 390×844. Навигация между экранами работает, данные демонстрационные;
-          камера, WASM-ядро и вывод моделей ещё не подключены.
+          Разметка 390×844. Навигация работает, данные экранов демонстрационные. На экране
+          «Модели и ядро» проверяются локальные ONNX-веса и вызовы Rust/WASM; inference не запускается.
         </p>
       </header>
 
@@ -66,7 +69,7 @@ export function App() {
           bare={screen === "suggestions"}
           onNavigate={setScreen}
         >
-          {SCREENS[screen].render({ onNavigate: setScreen })}
+          <Screen onNavigate={setScreen} />
         </PhoneFrame>
       </main>
     </div>

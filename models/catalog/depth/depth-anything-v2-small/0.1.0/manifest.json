@@ -2,12 +2,15 @@
   "name": "depth-anything-v2-small",
   "task": "depth",
   "version": "0.1.0",
-  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "source": "https://github.com/DepthAnything/Depth-Anything-V2 (Small checkpoint)",
+  "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3",
+  "data_sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08",
+  "artifact_path": "models/artifacts/depth/depth-anything-v2-small/0.1.0/model.onnx",
+  "opset": 21,
+  "source": "https://huggingface.co/onnx-community/depth-anything-v2-small-ONNX/resolve/main/onnx/",
   "license": "Apache-2.0",
-  "input_schema": "rgb-image/v1",
-  "output_schema": "relative-depth/v1",
+  "input_schema": "rgb-image/v1: float32 [batch,3,height,width]",
+  "output_schema": "relative-depth/v1: float32 [batch,height,width]",
   "calibrated": false,
   "validation_status": "not_validated",
-  "notes": "Кандидат на оценку глубины. Small — Apache-2.0 согласно README проекта; версии Base/Large/Giant имеют CC-BY-NC-4.0 и сюда не включены. Модель даёт относительную глубину: без калибровки результат не является физическим измерением. Веса и ONNX не загружены, sha256 — заглушка."
+  "notes": "Small — Apache-2.0; Base/Large/Giant не включены. Веса используют внешний файл model.onnx_data, его hash указан в data_sha256. Модель даёт относительную глубину: без калибровки результат не является физическим измерением. Артефакт и сессия в браузере проверены; сравнение с эталоном и калибровка не выполнялись."
 }

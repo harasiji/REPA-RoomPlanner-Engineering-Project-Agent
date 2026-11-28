@@ -1,4 +1,6 @@
+artifacts/
 *.onnx
+*.onnx_data
 *.pt
 *.pth
 *.ckpt
