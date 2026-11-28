@@ -56,7 +56,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "native-bridge"
+name = "web-bridge"
 version = "0.1.0"
 dependencies = [
  "ml-runtime",

@@ -14,7 +14,7 @@ members = [
     "crates/document-export",
     "crates/shared-types",
     "crates/ml-runtime",
-    "crates/native-bridge",
+    "crates/web-bridge",
     "crates/storage",
     "crates/sync-engine",
     "crates/telemetry",
@@ -41,7 +41,7 @@ voice-parser = { path = "crates/voice-parser" }
 document-export = { path = "crates/document-export" }
 shared-types = { path = "crates/shared-types" }
 ml-runtime = { path = "crates/ml-runtime" }
-native-bridge = { path = "crates/native-bridge" }
+web-bridge = { path = "crates/web-bridge" }
 storage = { path = "crates/storage" }
 sync-engine = { path = "crates/sync-engine" }
 telemetry = { path = "crates/telemetry" }

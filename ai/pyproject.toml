@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "roomplanner-ai-lab"
 version = "0.1.0"
-description = "Лаборатория моделей RoomPlanner: разработка, экспорт и оценка (не мобильный runtime)"
+description = "Лаборатория моделей RoomPlanner: разработка, экспорт и оценка (не веб-рантайм)"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

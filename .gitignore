@@ -19,33 +19,22 @@ venv/
 *.safetensors
 *.npz
 
-# Android / Gradle
-.gradle/
-apps/mobile/android/.gradle/
-apps/mobile/android/local.properties
-apps/mobile/android/app/build/
-apps/mobile/android/build/
-apps/mobile/android/.idea/
-*.iml
-
-# iOS / Xcode
-apps/mobile/ios/**/DerivedData/
-apps/mobile/ios/*.xcworkspace/xcuserdata/
-*.xcodeproj/xcuserdata/
-*.xcuserstate
-apps/mobile/ios/**/GoogleService-Info.plist
+# Web app
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+apps/web/generated/
 
 # Локальные секреты и конфиги
 .env
 .env.*
 !.env.example
-*.keystore
-*.jks
-*.p12
-*.mobileprovision
 
 # IDE / OS
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
+*.iml

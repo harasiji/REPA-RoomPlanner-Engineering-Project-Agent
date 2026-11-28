@@ -1,6 +1,6 @@
 [package]
-name = "native-bridge"
-description = "Граница FFI Kotlin/Swift ↔ Rust и версионирование контрактов"
+name = "web-bridge"
+description = "Граница TypeScript ↔ Rust (WASM) и версионирование контрактов"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

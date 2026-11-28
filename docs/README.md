@@ -7,7 +7,7 @@
 
 | Маркер | Значение |
 | --- | --- |
-| **[ПРИНЯТО]** | решение зафиксировано в постановке задачи; изменять только по указанию владельца |
+| **[ПРИНЯТО]** | решение зафиксировано владельцем; изменять только по его указанию |
 | **[ПРЕДЛОЖЕНО]** | рабочая гипотеза; не является окончательным выбором |
 | **[ПЛАНИРУЕТСЯ]** | будущая функциональность, её нет в репозитории |
 | **[РЕАЛИЗОВАНО]** | реально присутствует на этапе 0 (структура, заглушки, контракты) |
@@ -20,18 +20,18 @@
 - [OVERVIEW.md](architecture/OVERVIEW.md) — общая картина и границы.
 - [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md) — компоненты и зависимости.
 - [DATA_FLOW.md](architecture/DATA_FLOW.md) — путь данных от сканирования до экспорта.
-- [NATIVE_BRIDGE.md](architecture/NATIVE_BRIDGE.md) — Kotlin/Swift ↔ Rust ↔ ONNX, компромиссы FFI.
-- [AR_RECOGNITION.md](architecture/AR_RECOGNITION.md) — набросок подключения AR-распознавания.
+- [WEB_BRIDGE.md](architecture/WEB_BRIDGE.md) — TypeScript ↔ Rust (WASM) и ONNX Runtime Web.
+- [AR_RECOGNITION.md](architecture/AR_RECOGNITION.md) — набросок подключения сканирования в браузере.
 - [RUST_CORE.md](architecture/RUST_CORE.md) — 17 библиотек ядра.
-- [AI_ARCHITECTURE.md](architecture/AI_ARCHITECTURE.md) — ML Lab и исполнение моделей.
+- [AI_ARCHITECTURE.md](architecture/AI_ARCHITECTURE.md) — ML Lab и исполнение моделей в браузере.
 - [OFFLINE_FIRST.md](architecture/OFFLINE_FIRST.md) — локальный приоритет и синхронизация.
 - [ALGORITHMS.md](architecture/ALGORITHMS.md) — планируемые алгоритмы (не реализованы).
 - [DECISIONS.md](architecture/DECISIONS.md) — реестр архитектурных решений.
 
 ## Инженерия
 
-[ANDROID.md](engineering/ANDROID.md), [IOS.md](engineering/IOS.md), [RUST.md](engineering/RUST.md),
-[PYTHON_ML.md](engineering/PYTHON_ML.md), [ONNX_RUNTIME.md](engineering/ONNX_RUNTIME.md),
+[WEB.md](engineering/WEB.md), [RUST.md](engineering/RUST.md),
+[PYTHON_ML.md](engineering/PYTHON_ML.md), [ONNX_RUNTIME_WEB.md](engineering/ONNX_RUNTIME_WEB.md),
 [TESTING.md](engineering/TESTING.md), [DATA_CONTRACTS.md](engineering/DATA_CONTRACTS.md).
 
 ## Продукт

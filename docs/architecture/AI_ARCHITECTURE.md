@@ -2,27 +2,27 @@
 
 > **[ПРИНЯТО]** Python — язык разработки моделей (PyTorch, Ultralytics YOLO, OpenCV,
 > NumPy, Pandas, ONNX). Используются предварительно обученные модели. Экспорт — ONNX.
-> Исполнение — ONNX Runtime из Rust на смартфоне. Python Runtime не обязателен в приложении.
+> Исполнение — ONNX Runtime Web в браузере. Python Runtime не входит в веб-приложение.
 >
 > **[РЕАЛИЗОВАНО]** структура `ai/`, фиксированные зависимости, манифест модели и его
-> валидация, явно помеченные заглушки пайплайнов.
+> валидация, три манифеста кандидатов без весов, явно помеченные заглушки пайплайнов.
 >
 > **[ПЛАНИРУЕТСЯ]** загрузка конкретных моделей, обучение не планируется на этом этапе.
 
 ## Два мира
 
 ```text
-ML Lab (Python, только dev)             Mobile runtime (Rust)
-─────────────────────────────           ─────────────────────────────
-pretrained checkpoint                   ONNX-артефакт (models/catalog)
-  → preprocessing                        → ml-runtime (ONNX Runtime)
-  → оценка/калибровка                    → furniture-recognition
-  → export_onnx                          → пользовательская проверка
-  → validate_export                      → room-geometry (мм)
-  → manifest + sha256
+ML Lab (Python, только dev)              Web runtime (TypeScript + Rust WASM)
+───────────────────────────────         ──────────────────────────────────────
+pretrained checkpoint                    ONNX-артефакт (external/static asset)
+  → preprocessing                         → ONNX Runtime Web → tensor-вывод
+  → оценка/калибровка                     → web-bridge → ml-runtime (контракты)
+  → export_onnx                           → furniture-recognition
+  → validate_export                       → пользовательская проверка
+  → manifest + sha256                     → room-geometry (мм)
 ```
 
-Обмен между мирами — файлы ONNX и JSON-манифесты, а не FFI в мобильном процессе.
+Обмен между мирами — файлы ONNX и JSON-манифесты, а не вызовы Python из браузера.
 
 ## Возможности, которые должны быть предусмотрены (пока заглушки)
 
@@ -41,8 +41,9 @@ pretrained checkpoint                   ONNX-артефакт (models/catalog)
 
 - не скачивать большие модели автоматически;
 - не запускать обучение нейросетей;
-- не добавлять Python-код в мобильный runtime;
+- не добавлять Python-код в веб-рантайм;
 - не выдавать заглушки за работающие пайплайны.
 
 Результаты моделей остаются гипотезами: калибровка и подтверждение пользователем обязательны,
-прежде чем значение попадёт в геометрию комнаты. См. [ONNX_RUNTIME.md](../engineering/ONNX_RUNTIME.md).
+прежде чем значение попадёт в геометрию комнаты. См.
+[ONNX_RUNTIME_WEB.md](../engineering/ONNX_RUNTIME_WEB.md).

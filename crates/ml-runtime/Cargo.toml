@@ -1,6 +1,6 @@
 [package]
 name = "ml-runtime"
-description = "Выполнение ONNX-моделей на устройстве (ONNX Runtime из Rust)"
+description = "Нейтральные контракты вывода моделей для веб-рантайма; inference в браузере"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
