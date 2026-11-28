@@ -1,0 +1,12 @@
+[package]
+name = "layout-engine"
+description = "Расстановка мебели, проверка проходов и совместимости"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+room-geometry.workspace = true
+furniture-core.workspace = true

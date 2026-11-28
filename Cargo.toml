@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/room-core",
+    "crates/room-geometry",
+    "crates/room-scanner",
+    "crates/furniture-core",
+    "crates/furniture-catalog",
+    "crates/furniture-recognition",
+    "crates/layout-engine",
+    "crates/budget-engine",
+    "crates/procurement-engine",
+    "crates/voice-parser",
+    "crates/document-export",
+    "crates/shared-types",
+    "crates/ml-runtime",
+    "crates/native-bridge",
+    "crates/storage",
+    "crates/sync-engine",
+    "crates/telemetry",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+# Внутренние связи объявлены по архитектуре и используются по мере реализации модулей.
+room-core = { path = "crates/room-core" }
+room-geometry = { path = "crates/room-geometry" }
+room-scanner = { path = "crates/room-scanner" }
+furniture-core = { path = "crates/furniture-core" }
+furniture-catalog = { path = "crates/furniture-catalog" }
+furniture-recognition = { path = "crates/furniture-recognition" }
+layout-engine = { path = "crates/layout-engine" }
+budget-engine = { path = "crates/budget-engine" }
+procurement-engine = { path = "crates/procurement-engine" }
+voice-parser = { path = "crates/voice-parser" }
+document-export = { path = "crates/document-export" }
+shared-types = { path = "crates/shared-types" }
+ml-runtime = { path = "crates/ml-runtime" }
+native-bridge = { path = "crates/native-bridge" }
+storage = { path = "crates/storage" }
+sync-engine = { path = "crates/sync-engine" }
+telemetry = { path = "crates/telemetry" }
+
+# Внешние зависимости добавляются только при реальной необходимости.
+serde = { version = "1.0", features = ["derive"] }

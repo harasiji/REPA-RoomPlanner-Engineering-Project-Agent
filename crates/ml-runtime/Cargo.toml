@@ -1,0 +1,10 @@
+[package]
+name = "ml-runtime"
+description = "Выполнение ONNX-моделей на устройстве (ONNX Runtime из Rust)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true

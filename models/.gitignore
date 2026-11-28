@@ -1,0 +1,10 @@
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npz
+*.tar.gz
+*.zip
+!README.md
+!manifest.json

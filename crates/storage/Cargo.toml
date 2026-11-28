@@ -1,0 +1,10 @@
+[package]
+name = "storage"
+description = "Локальное offline-first хранилище проектов и каталогов"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true

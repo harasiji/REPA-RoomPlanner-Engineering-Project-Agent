@@ -1,0 +1,10 @@
+[package]
+name = "voice-parser"
+description = "Разбор голосовых команд в структурированные намерения"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true

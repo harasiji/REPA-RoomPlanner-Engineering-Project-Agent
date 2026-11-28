@@ -1,0 +1,11 @@
+[package]
+name = "room-scanner"
+description = "Преобразование данных сканирования в геометрию комнаты"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+room-geometry.workspace = true

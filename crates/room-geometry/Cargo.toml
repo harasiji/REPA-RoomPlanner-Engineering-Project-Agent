@@ -1,0 +1,10 @@
+[package]
+name = "room-geometry"
+description = "Геометрия помещений, стен и проёмов; единицы — миллиметры"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true

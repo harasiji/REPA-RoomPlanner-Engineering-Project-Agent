@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roomplanner-ai-lab"
+version = "0.1.0"
+description = "Лаборатория моделей RoomPlanner: разработка, экспорт и оценка (не мобильный runtime)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.4,<3",
+    "ultralytics>=8.2,<9",
+    "opencv-python>=4.10,<5",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "onnx>=1.16,<2",
+    "onnxruntime>=1.18,<2",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.6,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+    "model_lab*",
+    "pipelines*",
+    "preprocessing*",
+    "postprocessing*",
+    "fusion*",
+    "evaluation*",
+    "export*",
+    "quantization*",
+    "registry*",
+    "datasets*",
+    "tests*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

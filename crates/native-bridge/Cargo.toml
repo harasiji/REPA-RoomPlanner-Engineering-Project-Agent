@@ -1,0 +1,12 @@
+[package]
+name = "native-bridge"
+description = "Граница FFI Kotlin/Swift ↔ Rust и версионирование контрактов"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+room-core.workspace = true
+ml-runtime.workspace = true

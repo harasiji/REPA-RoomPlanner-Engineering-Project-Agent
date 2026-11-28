@@ -1,0 +1,10 @@
+[package]
+name = "furniture-core"
+description = "Доменные типы мебели и ограничения габаритов"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true

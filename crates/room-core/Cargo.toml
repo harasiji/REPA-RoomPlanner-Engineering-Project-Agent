@@ -1,0 +1,12 @@
+[package]
+name = "room-core"
+description = "Оркестрация доменной логики RoomPlanner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+room-geometry.workspace = true
+furniture-core.workspace = true

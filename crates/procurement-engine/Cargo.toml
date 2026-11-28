@@ -1,0 +1,12 @@
+[package]
+name = "procurement-engine"
+description = "Розничные, вторичные и служебные сценарии закупок"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+furniture-catalog.workspace = true
+budget-engine.workspace = true

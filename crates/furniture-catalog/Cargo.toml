@@ -1,0 +1,11 @@
+[package]
+name = "furniture-catalog"
+description = "Каталог товаров, поставщиков и доступности"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+furniture-core.workspace = true

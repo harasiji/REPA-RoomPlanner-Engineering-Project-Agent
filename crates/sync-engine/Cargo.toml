@@ -1,0 +1,11 @@
+[package]
+name = "sync-engine"
+description = "Синхронизация локальных изменений при появлении сети"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+shared-types.workspace = true
+storage.workspace = true
