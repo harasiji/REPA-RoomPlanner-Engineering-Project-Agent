@@ -1,5 +1,6 @@
 import rawCatalog from "./catalogs/stolplit.json";
-import type { FurnitureItem, Material, ShopOffer } from "./types";
+import { emptyOffer } from "./types";
+import type { FurnitureItem, Material, OfferOverride, ShopOffer } from "./types";
 
 export interface CatalogItem {
   id: string;
@@ -70,4 +71,20 @@ export function mergeCatalogOffers(existing: ShopOffer[]): ShopOffer[] {
     if (!byId.has(offer.id)) byId.set(offer.id, offer);
   }
   return [...byId.values()];
+}
+
+export function offerOverrideFromShopOffer(offer: ShopOffer): OfferOverride {
+  return {
+    ...emptyOffer(),
+    priceRub: offer.priceRub,
+    shop: offer.shop,
+    url: offer.url,
+    availability: offer.availability,
+    offerId: offer.id,
+  };
+}
+
+/** Идентификатор предложения каталога по идентификатору позиции мебели. */
+export function catalogOfferIdForFurniture(item: FurnitureItem): string {
+  return item.id.replace(/^(?:catalog|set)-/, "");
 }

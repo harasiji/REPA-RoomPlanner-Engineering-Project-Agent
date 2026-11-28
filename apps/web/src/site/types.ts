@@ -2,6 +2,7 @@ export type AcquisitionMode = "retail" | "used" | "service";
 export type Material = "ldsp" | "solid" | "metal" | "mixed";
 export type OpeningSide = "north" | "south" | "west" | "east";
 export type DataSource = "manual" | "voice" | "scan" | "import";
+export type RoomKind = "auto" | "bedroom" | "living" | "study" | "hallway";
 
 export interface DimensionsMm {
   widthMm: number;
@@ -129,8 +130,20 @@ export interface ProjectState {
   selectedVariantId: string | null;
   roomSource: DataSource;
   roomVerified: boolean;
+  /** Тип комнаты для подбора комплекта: auto — определить по площади. */
+  roomKind: RoomKind;
+  /** Для каких размеров комнаты уже собран комплект мебели. */
+  autoFurnishedFor: string;
   updatedAt: string;
 }
+
+export const ROOM_KIND_LABELS: Record<RoomKind, string> = {
+  auto: "По площади",
+  bedroom: "Спальня",
+  living: "Гостиная",
+  study: "Кабинет",
+  hallway: "Прихожая",
+};
 
 export type SectionId =
   | "room"

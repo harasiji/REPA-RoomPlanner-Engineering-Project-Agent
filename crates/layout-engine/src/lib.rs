@@ -35,6 +35,9 @@ pub struct FurnitureInput {
     pub owned: bool,
     #[serde(default)]
     pub priority: i32,
+    /// Требуемый зазор вокруг предмета. Если не задан, используется passageMm.
+    #[serde(default)]
+    pub clearance_mm: Option<i64>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -95,9 +98,36 @@ struct Rect {
     y: i64,
     w: i64,
     h: i64,
+    gap: i64,
 }
 
-fn separated(a: Rect, b: Rect, gap: i64) -> bool {
+/// Крупные предметы требуют прохода, мелкие (стулья, тумбы) могут стоять ближе.
+fn item_gap(item: &FurnitureInput, input: &LayoutInput) -> i64 {
+    if let Some(gap) = item.clearance_mm {
+        return gap.max(0);
+    }
+    let compact = [
+        "стул",
+        "кресл",
+        "пуф",
+        "банкет",
+        "тумб",
+        "комод",
+        "журнальн",
+        "придиванн",
+        "столик",
+    ];
+    let title = item.title.to_lowercase();
+    if compact.iter().any(|word| title.contains(word)) {
+        input.passage_mm.clamp(0, 250)
+    } else {
+        input.passage_mm.max(0)
+    }
+}
+
+/// Мелкий предмет рядом с крупным допускает меньший зазор; между двумя крупными — проход.
+fn separated(a: Rect, b: Rect) -> bool {
+    let gap = a.gap.min(b.gap);
     let by_x = a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x;
     let by_y = a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y;
     by_x || by_y
@@ -117,31 +147,33 @@ fn door_zones(input: &LayoutInput) -> Vec<Rect> {
         .map(|opening| {
             let swing = input.passage_mm.max(opening.width_mm);
             match opening.side.as_str() {
-                "north" => Rect { x: opening.offset_mm, y: 0, w: opening.width_mm, h: swing },
+                "north" => Rect { x: opening.offset_mm, y: 0, w: opening.width_mm, h: swing, gap: 0 },
                 "south" => Rect {
                     x: opening.offset_mm,
                     y: input.room.depth_mm - swing,
                     w: opening.width_mm,
                     h: swing,
+                    gap: 0,
                 },
-                "west" => Rect { x: 0, y: opening.offset_mm, w: swing, h: opening.width_mm },
+                "west" => Rect { x: 0, y: opening.offset_mm, w: swing, h: opening.width_mm, gap: 0 },
                 "east" => Rect {
                     x: input.room.width_mm - swing,
                     y: opening.offset_mm,
                     w: swing,
                     h: opening.width_mm,
+                    gap: 0,
                 },
-                _ => Rect { x: -1, y: -1, w: 0, h: 0 },
+                _ => Rect { x: -1, y: -1, w: 0, h: 0, gap: 0 },
             }
         })
         .filter(|rect| rect.w > 0 && rect.h > 0)
         .collect()
 }
 
-fn valid(rect: Rect, placed: &[Rect], zones: &[Rect], gap: i64, room: &RoomInput) -> bool {
+fn valid(rect: Rect, placed: &[Rect], zones: &[Rect], room: &RoomInput) -> bool {
     inside_room(rect, room)
-        && placed.iter().all(|other| separated(*other, rect, gap))
-        && zones.iter().all(|zone| separated(*zone, rect, 0))
+        && placed.iter().all(|other| separated(*other, rect))
+        && zones.iter().all(|zone| separated(*zone, rect))
 }
 
 fn candidates_walls(item: &FurnitureInput, input: &LayoutInput, clockwise: bool) -> Vec<Rect> {
@@ -162,10 +194,46 @@ fn candidates_walls(item: &FurnitureInput, input: &LayoutInput, clockwise: bool)
         y += STEP_MM;
     }
 
-    let north = along_x.iter().map(|x| Rect { x: *x, y: WALL_MARGIN_MM, w, h }).collect::<Vec<_>>();
-    let south = along_x.iter().map(|x| Rect { x: *x, y: room.depth_mm - WALL_MARGIN_MM - h, w, h }).collect::<Vec<_>>();
-    let west = along_y.iter().map(|y| Rect { x: WALL_MARGIN_MM, y: *y, w, h }).collect::<Vec<_>>();
-    let east = along_y.iter().map(|y| Rect { x: room.width_mm - WALL_MARGIN_MM - w, y: *y, w, h }).collect::<Vec<_>>();
+    let north = along_x
+        .iter()
+        .map(|x| Rect {
+            x: *x,
+            y: WALL_MARGIN_MM,
+            w,
+            h,
+            gap: item_gap(item, input),
+        })
+        .collect::<Vec<_>>();
+    let south = along_x
+        .iter()
+        .map(|x| Rect {
+            x: *x,
+            y: room.depth_mm - WALL_MARGIN_MM - h,
+            w,
+            h,
+            gap: item_gap(item, input),
+        })
+        .collect::<Vec<_>>();
+    let west = along_y
+        .iter()
+        .map(|y| Rect {
+            x: WALL_MARGIN_MM,
+            y: *y,
+            w,
+            h,
+            gap: item_gap(item, input),
+        })
+        .collect::<Vec<_>>();
+    let east = along_y
+        .iter()
+        .map(|y| Rect {
+            x: room.width_mm - WALL_MARGIN_MM - w,
+            y: *y,
+            w,
+            h,
+            gap: item_gap(item, input),
+        })
+        .collect::<Vec<_>>();
 
     if clockwise {
         result.extend(north);
@@ -186,7 +254,13 @@ fn candidates_center(item: &FurnitureInput, input: &LayoutInput) -> Vec<Rect> {
     let (w, h) = (item.width_mm, item.depth_mm);
     let cx = (room.width_mm - w) / 2;
     let cy = (room.depth_mm - h) / 2;
-    let mut result = vec![Rect { x: cx, y: cy, w, h }];
+    let mut result = vec![Rect {
+        x: cx,
+        y: cy,
+        w,
+        h,
+        gap: item_gap(item, input),
+    }];
     result.extend(candidates_walls(item, input, true));
     result
 }
@@ -199,7 +273,13 @@ fn candidates_grid(item: &FurnitureInput, input: &LayoutInput) -> Vec<Rect> {
     while x + w <= room.width_mm - WALL_MARGIN_MM {
         let mut y = WALL_MARGIN_MM;
         while y + h <= room.depth_mm - WALL_MARGIN_MM {
-            result.push(Rect { x, y, w, h });
+            result.push(Rect {
+                x,
+                y,
+                w,
+                h,
+                gap: item_gap(item, input),
+            });
             y += STEP_MM * 2;
         }
         x += STEP_MM * 2;
@@ -233,7 +313,6 @@ fn build_variant(
     rotated_first: bool,
 ) -> LayoutVariant {
     let zones = door_zones(input);
-    let gap = input.passage_mm.max(0);
     let mut ordered: Vec<&FurnitureInput> = input.items.iter().collect();
     ordered.sort_by(|a, b| {
         b.priority
@@ -272,7 +351,7 @@ fn build_variant(
                 ..item.clone()
             };
             for rect in strategy(&rotated_item, input) {
-                if valid(rect, &rects, &zones, gap, &input.room) {
+                if valid(rect, &rects, &zones, &input.room) {
                     found = Some((rect, rotated));
                     break 'outer;
                 }
@@ -381,8 +460,24 @@ mod tests {
                 width_mm: 900,
             }],
             items: vec![
-                FurnitureInput { id: "sofa".into(), title: "Диван".into(), width_mm: 2200, depth_mm: 950, owned: true, priority: 3 },
-                FurnitureInput { id: "table".into(), title: "Стол".into(), width_mm: 1200, depth_mm: 700, owned: false, priority: 2 },
+                FurnitureInput {
+                    id: "sofa".into(),
+                    title: "Диван".into(),
+                    width_mm: 2200,
+                    depth_mm: 950,
+                    owned: true,
+                    priority: 3,
+                    clearance_mm: None,
+                },
+                FurnitureInput {
+                    id: "table".into(),
+                    title: "Стол".into(),
+                    width_mm: 1200,
+                    depth_mm: 700,
+                    owned: false,
+                    priority: 2,
+                    clearance_mm: None,
+                },
             ],
             passage_mm: 900,
         }
@@ -399,6 +494,7 @@ mod tests {
                     y: placement.y,
                     w: placement.width_mm,
                     h: placement.depth_mm,
+                    gap: 0,
                 };
                 assert!(inside_room(rect, &input().room));
             }
@@ -415,9 +511,46 @@ mod tests {
             depth_mm: 600,
             owned: false,
             priority: 9,
+            clearance_mm: None,
         });
         let result = generate_layouts(&data);
         assert!(result.variants.iter().all(|variant| variant.rejected.iter().any(|item| item.id == "huge")));
+    }
+
+    #[test]
+    fn clearance_is_checked_per_pair() {
+        let data = input();
+        assert_eq!(item_gap(&data.items[0], &data), data.passage_mm);
+        let mut small = data.items[1].clone();
+        small.title = "Стул".into();
+        assert_eq!(item_gap(&small, &data), 250);
+        let mut explicit = small.clone();
+        explicit.clearance_mm = Some(400);
+        assert_eq!(item_gap(&explicit, &data), 400);
+
+        let large = Rect {
+            x: 0,
+            y: 0,
+            w: 1000,
+            h: 500,
+            gap: 900,
+        };
+        let small = Rect {
+            x: 1100,
+            y: 0,
+            w: 400,
+            h: 400,
+            gap: 250,
+        };
+        let another_large = Rect {
+            x: 1100,
+            y: 0,
+            w: 400,
+            h: 400,
+            gap: 900,
+        };
+        assert!(separated(large, small));
+        assert!(!separated(large, another_large));
     }
 
     #[test]

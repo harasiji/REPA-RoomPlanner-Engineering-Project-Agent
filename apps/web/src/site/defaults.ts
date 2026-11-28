@@ -39,6 +39,8 @@ export function createDefaultProject(): ProjectState {
     selectedVariantId: null,
     roomSource: "manual",
     roomVerified: false,
+    roomKind: "auto",
+    autoFurnishedFor: "",
     updatedAt: new Date().toISOString(),
   };
 }

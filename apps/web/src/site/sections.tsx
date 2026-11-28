@@ -2,21 +2,24 @@ import { useState } from "react";
 import { checkDepthQuality, recognizeFurniture } from "../models/inference";
 import type { DepthQuality, Detection, RecognitionResult } from "../models/inference";
 import { Button, Card, NumberField, PlanSvg, SelectField, StatusTag, TextField } from "./components";
-import { catalogItemToFurniture, mergeCatalogOffers, stolplitCatalog } from "./catalog";
+import { catalogItemToFurniture, mergeCatalogOffers, offerOverrideFromShopOffer, stolplitCatalog } from "./catalog";
 import type { CatalogItem } from "./catalog";
-import { matchOffer, parseOffers } from "./offers";
+import { matchOffer, parseOffers, rankOffers } from "./offers";
+import { applyRoomSet, buildRoomSet, cartLineCount, inferRoomKind } from "./room-set";
 import type { ProjectStore } from "./state";
 import type {
   AcquisitionMode,
   FurnitureItem,
   Material,
   OpeningSide,
+  RoomKind,
   SectionId,
   ShopOffer,
 } from "./types";
 import {
   ACQUISITION_LABELS,
   MATERIAL_LABELS,
+  ROOM_KIND_LABELS,
   SOURCE_LABELS,
   emptyOffer,
 } from "./types";
@@ -40,10 +43,15 @@ interface SectionProps {
   layoutStatus?: LayoutStatus;
 }
 
-function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: number) => void }) {
+function PhotoRecognition({ onAdd, offers, options }: {
+  onAdd: (detection: Detection, widthMm: number, offer?: ShopOffer) => void;
+  offers: ShopOffer[];
+  options: { material: Material; toleranceMm: number; perItemLimitRub: number };
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<RecognitionResult | null>(null);
   const [widths, setWidths] = useState<Record<number, number>>({});
+  const [picked, setPicked] = useState<Record<number, ShopOffer>>({});
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [quality, setQuality] = useState<DepthQuality[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,6 +67,7 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
     setResult(null);
     setQuality(null);
     setWidths({});
+    setPicked({});
     setSelected(new Set());
     try {
       const recognition = await recognizeFurniture(file);
@@ -110,7 +119,8 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
         <>
           <p className="hint">
             Найдено {result.detections.length} на фото {result.imageWidth} × {result.imageHeight} px.
-            Для каждого предмета укажите его реальную ширину — глубина рассчитывается по пропорции рамки.
+            Для каждого предмета укажите реальную ширину: глубина оценивается по пропорции рамки
+            либо берётся из подобранной реальной карточки каталога. Оба значения — гипотеза до проверки.
           </p>
           <div className="inline-actions">
             <Button variant="secondary" onClick={checkQuality} disabled={checking}>
@@ -128,7 +138,15 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
             {result.detections.map((detection, index) => {
               const widthMm = widths[index] ?? 0;
               const itemQuality = quality?.[index];
-              const depthMm = Math.round(widthMm * detection.height / Math.max(1, detection.width));
+              const chosen = picked[index];
+              const depthMm = chosen?.depthMm ?? Math.round(widthMm * detection.height / Math.max(1, detection.width));
+              const suggestions = widthMm > 0
+                ? rankOffers(
+                    { title: detection.label, widthMm, depthMm: chosen?.depthMm ?? 0 },
+                    offers,
+                    { ...options, limit: 3 },
+                  )
+                : [];
               return (
                 <article className="offer-card" key={`${detection.label}-${index}`}>
                   <header>
@@ -139,7 +157,8 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
                   </header>
                   <p>
                     Рамка {Math.round(detection.width)} × {Math.round(detection.height)} px ·
-                    {" "}глубина по пропорции: {widthMm > 0 ? formatMm(depthMm) : "0 мм"}
+                    {" "}глубина {chosen === undefined ? "по пропорции" : "по карточке каталога"}: {" "}
+                    {widthMm > 0 ? formatMm(depthMm) : "0 мм"}
                   </p>
                   {itemQuality === undefined ? null : (
                     <p className="hint">
@@ -152,9 +171,37 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
                     <NumberField
                       label="Реальная ширина, мм"
                       value={widthMm}
-                      onChange={(value) => setWidths((current) => ({ ...current, [index]: value }))}
+                      onChange={(value) => {
+                        setWidths((current) => ({ ...current, [index]: value }));
+                        setPicked((current) => {
+                          if (current[index] === undefined) return current;
+                          const next = { ...current };
+                          delete next[index];
+                          return next;
+                        });
+                      }}
                     />
                   </div>
+                  {suggestions.length === 0 ? null : (
+                    <div className="hint">
+                      Реальные карточки по ширине {formatMm(widthMm)} — габариты из каталога, а не из фото:
+                      {suggestions.map(({ offer }) => (
+                        <div key={offer.id}>
+                          <button
+                            type="button"
+                            className="link-button"
+                            onClick={() => {
+                              setPicked((current) => ({ ...current, [index]: offer }));
+                              setWidths((current) => ({ ...current, [index]: offer.widthMm }));
+                            }}
+                          >
+                            {offer.title}
+                          </button>
+                          {" "}— {offer.widthMm} × {offer.depthMm} × {offer.heightMm} мм · {formatRub(offer.priceRub)}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="inline-actions">
                     <Button variant="secondary" onClick={() => toggle(index)}>
                       {selected.has(index) ? "Не добавлять" : "Выбрать"}
@@ -169,10 +216,11 @@ function PhotoRecognition({ onAdd }: { onAdd: (detection: Detection, widthMm: nu
               selected.forEach((index) => {
                 const detection = result.detections[index];
                 const widthMm = widths[index] ?? 0;
-                if (detection !== undefined && widthMm > 0) onAdd(detection, widthMm);
+                if (detection !== undefined && widthMm > 0) onAdd(detection, widthMm, picked[index]);
               });
               setResult(null);
               setWidths({});
+              setPicked({});
               setSelected(new Set());
               setQuality(null);
             }}>
@@ -296,6 +344,36 @@ export function RoomSection({ store, onNavigate }: SectionProps) {
           )}
           <Button onClick={() => onNavigate("furniture")}>Добавить мебель</Button>
         </Card>
+
+        <Card
+          title="Комплект для комнаты"
+          subtitle={`${ROOM_KIND_LABELS[project.roomKind === "auto" ? inferRoomKind(project.room) : project.roomKind]} · ${cartLineCount(project)} позиций в смете`}
+        >
+          <p className="hint">
+            Подбираем реальные карточки каталога под размеры комнаты. Замена комплекта не трогает
+            мебель, добавленную вручную; цена и наличие берутся из снимка каталога.
+          </p>
+          <div className="field-grid">
+            <SelectField
+              label="Тип комнаты"
+              value={project.roomKind}
+              options={(Object.keys(ROOM_KIND_LABELS) as RoomKind[]).map((kind) => ({ value: kind, label: ROOM_KIND_LABELS[kind] }))}
+              onChange={(value) => update({ roomKind: value, autoFurnishedFor: "" })}
+            />
+          </div>
+          <div className="inline-actions">
+            <Button
+              variant="secondary"
+              disabled={project.room.widthMm <= 0 || project.room.depthMm <= 0}
+              onClick={() => {
+                const set = buildRoomSet(project.room, project.roomKind);
+                update((current) => applyRoomSet(current, set));
+              }}
+            >
+              Собрать комплект заново
+            </Button>
+          </div>
+        </Card>
       </aside>
     </div>
   );
@@ -391,20 +469,28 @@ export function FurnitureSection({ store, onNavigate }: SectionProps) {
     });
   }
 
-  function addItem(item: Omit<FurnitureItem, "id" | "category" | "source" | "verified" | "priority"> & Partial<Pick<FurnitureItem, "id" | "category" | "source" | "verified" | "priority">>) {
-    update((current) => ({
-      furniture: [
-        ...current.furniture,
-        {
-          id: `manual-${Date.now()}`,
-          category: "Ручной ввод",
-          source: "manual",
-          verified: false,
-          priority: 2,
-          ...item,
-        },
-      ],
-    }));
+  function addItem(
+    item: Omit<FurnitureItem, "id" | "category" | "source" | "verified" | "priority"> &
+      Partial<Pick<FurnitureItem, "id" | "category" | "source" | "verified" | "priority">>,
+    offer?: ShopOffer,
+  ) {
+    update((current) => {
+      const id = item.id ?? `manual-${Date.now()}`;
+      return {
+        furniture: [
+          ...current.furniture,
+          {
+            category: "Ручной ввод",
+            source: "manual",
+            verified: false,
+            priority: 2,
+            ...item,
+            id,
+          },
+        ],
+        ...(offer === undefined ? {} : { offers: { ...current.offers, [id]: offerOverrideFromShopOffer(offer) } }),
+      };
+    });
   }
 
   function patchItem(id: string, patchValue: Partial<FurnitureItem>) {
@@ -440,17 +526,25 @@ export function FurnitureSection({ store, onNavigate }: SectionProps) {
         </div>
       </Card>
 
-      <PhotoRecognition onAdd={(detection, referenceMm) => addItem({
-        title: detection.label,
-        widthMm: referenceMm,
-        depthMm: Math.round(referenceMm * detection.height / Math.max(1, detection.width)),
-        heightMm: 0,
-        priceRub: 0,
-        owned: false,
-        source: "scan",
-        verified: false,
-        priority: 2,
-      })} />
+      <PhotoRecognition
+        offers={project.shopOffers}
+        options={{
+          material: project.constraints.material,
+          toleranceMm: project.constraints.toleranceMm,
+          perItemLimitRub: project.constraints.perItemLimitRub,
+        }}
+        onAdd={(detection, referenceMm, offer) => addItem({
+          title: offer?.title ?? detection.label,
+          widthMm: referenceMm,
+          depthMm: offer?.depthMm ?? Math.round(referenceMm * detection.height / Math.max(1, detection.width)),
+          heightMm: offer?.heightMm ?? 0,
+          priceRub: 0,
+          owned: false,
+          source: "scan",
+          verified: offer !== undefined,
+          priority: 2,
+        }, offer)}
+      />
 
       <Card
         title={`Каталог ${stolplitCatalog.shop}`}
@@ -468,6 +562,18 @@ export function FurnitureSection({ store, onNavigate }: SectionProps) {
             options={[{ value: "all", label: "Все" }, ...catalogCategories.map((category) => ({ value: category, label: category }))]}
             onChange={setCatalogCategory}
           />
+        </div>
+        <div className="inline-actions">
+          <Button
+            variant="secondary"
+            disabled={project.room.widthMm <= 0 || project.room.depthMm <= 0}
+            onClick={() => {
+              const set = buildRoomSet(project.room, project.roomKind);
+              update((current) => applyRoomSet(current, set));
+            }}
+          >
+            Собрать комплект под комнату
+          </Button>
         </div>
         <div className="inline-actions">
           <Button variant="secondary" onClick={() => addCatalogItems(visibleCatalog, false)} disabled={visibleCatalog.length === 0}>
@@ -602,7 +708,8 @@ export function LayoutSection({ store, onNavigate, layoutStatus }: SectionProps)
           <ul className="fact-list">
             <li>Габариты комнаты и мебели в миллиметрах</li>
             <li>Зона открывания дверей</li>
-            <li>Зазор между предметами от {formatMm(project.constraints.passageMm)}</li>
+            <li>Зазор между крупными предметами: {formatMm(project.constraints.passageMm)}</li>
+            <li>Между мелкими предметами: до {formatMm(Math.min(project.constraints.passageMm, 250))}</li>
           </ul>
         </Card>
         <div className="section-footer">
@@ -626,6 +733,7 @@ function assignOffer(store: ProjectStore, itemId: string, offer: ShopOffer | nul
           url: offer?.url ?? "",
           availability: offer?.availability ?? "",
           offerId: offer?.id ?? "",
+          confirmed: offer === null,
         },
       },
       selectedIds: current.selectedIds.includes(itemId) ? current.selectedIds : [...current.selectedIds, itemId],
@@ -816,7 +924,12 @@ export function EstimateSection({ store, onNavigate }: SectionProps) {
         {overItemLimit.length > 0 ? <p className="hint">Выше лимита на позицию: {overItemLimit.map((line) => line.item.title).join(", ")}</p> : null}
       </Card>
 
-      <Card title="Позиции сметы" subtitle="Выберите конкретное предложение для каждой позиции">
+      <Card title="Позиции сметы" subtitle="Предложения подставлены из каталога; выбор сохраняется">
+        <p className="hint">
+          Смета заполняется сама: для каждой покупаемой позиции подставлена реальная карточка из
+          снимка {stolplitCatalog.shop} от {new Date(stolplitCatalog.parsedAt).toLocaleDateString("ru-RU")}.
+          Ручная замена не перетирается; цену и наличие проверьте по ссылке на товар.
+        </p>
         <div className="table-scroll">
           <table className="data-table data-table--estimate">
             <thead><tr><th>Позиция</th><th>Предложение</th><th>Цена</th><th>Магазин</th><th>Ссылка</th></tr></thead>

@@ -111,6 +111,28 @@ function openingRect(opening: Opening, room: DimensionsMm) {
   }
 }
 
+/** Короткая подпись на плане: полное название остаётся в списке и в tooltip. */
+export function planLabel(title: string): string {
+  const cleaned = title
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\b[А-Яа-яЁёA-Za-z]{2,}-\d+\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const words = cleaned.split(" ").filter(Boolean);
+  return words.length > 3 ? words.slice(0, 3).join(" ") : cleaned;
+}
+
+function fitPlanLabel(label: string, widthMm: number, depthMm: number) {
+  const availableWidth = Math.max(60, widthMm - 72);
+  const availableHeight = Math.max(60, depthMm - 72);
+  const byWidth = availableWidth / (0.58 * Math.max(1, label.length));
+  const byHeight = availableHeight / 1.25;
+  const fontSize = Math.max(58, Math.min(160, byWidth, byHeight));
+  const maxChars = Math.max(2, Math.floor(availableWidth / (0.58 * fontSize)));
+  const shown = label.length > maxChars ? `${label.slice(0, Math.max(1, maxChars - 1)).trimEnd()}…` : label;
+  return { shown, fontSize };
+}
+
 export function PlanSvg({ room, openings, placements, furniture, className = "" }: {
   room: DimensionsMm;
   openings: Opening[];
@@ -118,7 +140,13 @@ export function PlanSvg({ room, openings, placements, furniture, className = "" 
   furniture: FurnitureItem[];
   className?: string;
 }) {
-  const margin = 480;
+  const widthLabel = formatCm(room.widthMm);
+  const depthLabel = formatCm(room.depthMm);
+  const dimensionFont = Math.max(80, Math.min(190, Math.min(room.widthMm, room.depthMm) / 18));
+  const longestDimension = Math.max(widthLabel.length, depthLabel.length);
+  const margin = Math.max(480, Math.ceil(longestDimension * 0.58 * dimensionFont * 1.3 + 120));
+  const dimensionOffset = -margin * 0.42;
+
   return (
     <svg
       className={`plan ${className}`}
@@ -142,19 +170,63 @@ export function PlanSvg({ room, openings, placements, furniture, className = "" 
       })}
       {placements.map((placement) => {
         const item = furniture.find((entry) => entry.id === placement.id);
-        const label = item?.title ?? placement.id;
+        const label = planLabel(item?.title ?? placement.id);
+        const { shown, fontSize } = fitPlanLabel(label, placement.widthMm, placement.depthMm);
+        const centerX = placement.x + placement.widthMm / 2;
+        const centerY = placement.y + placement.depthMm / 2;
+        const sizeLabel = `${Math.round(placement.widthMm)}×${Math.round(placement.depthMm)}`;
+        const subFontSize = Math.round(fontSize * 0.72);
+        const showSize = placement.widthMm > 520 && placement.depthMm > 380 &&
+          placement.widthMm > sizeLabel.length * 0.58 * subFontSize;
         return (
           <g key={placement.id} className={item?.owned ? "plan__item plan__item--owned" : "plan__item"}>
+            <title>{item?.title ?? placement.id}</title>
             <rect x={placement.x} y={placement.y} width={placement.widthMm} height={placement.depthMm} rx={80} />
-            <text x={placement.x + placement.widthMm / 2} y={placement.y + placement.depthMm / 2} textAnchor="middle">
-              {label.length > 18 ? `${label.slice(0, 17)}…` : label}
+            <text
+              className="plan__label"
+              x={centerX}
+              y={showSize ? centerY - fontSize * 0.35 : centerY}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontSize={fontSize}
+            >
+              {shown}
             </text>
+            {showSize ? (
+              <text
+                className="plan__label plan__label--size"
+                x={centerX}
+                y={centerY + fontSize * 0.6}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                fontSize={subFontSize}
+              >
+                {sizeLabel}
+              </text>
+            ) : null}
           </g>
         );
       })}
-      <text className="plan__dimension" x={room.widthMm / 2} y={-140} textAnchor="middle">{formatCm(room.widthMm)}</text>
-      <text className="plan__dimension" x={-140} y={room.depthMm / 2} textAnchor="middle" transform={`rotate(-90 -140 ${room.depthMm / 2})`}>
-        {formatCm(room.depthMm)}
+      <text
+        className="plan__dimension"
+        x={room.widthMm / 2}
+        y={dimensionOffset}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={dimensionFont}
+      >
+        {widthLabel}
+      </text>
+      <text
+        className="plan__dimension"
+        x={dimensionOffset}
+        y={room.depthMm / 2}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={dimensionFont}
+        transform={`rotate(-90 ${dimensionOffset} ${room.depthMm / 2})`}
+      >
+        {depthLabel}
       </text>
     </svg>
   );

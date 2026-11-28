@@ -8,6 +8,7 @@ import {
   ProcurementSection,
   RoomSection,
 } from "./site/sections";
+import { applyRoomSet, buildRoomSet, roomSetKey } from "./site/room-set";
 import { useProject } from "./site/state";
 import type { SectionId } from "./site/types";
 import { estimateTotals, formatRub, roomAreaM2 } from "./site/utils";
@@ -104,6 +105,33 @@ export function App() {
   const [section, setSection] = useState<SectionId>("room");
   const layoutStatus = useAutoLayout(store);
   const { total } = estimateTotals(project);
+  const { update } = store;
+
+  // Пустая комната сама получает комплект из реальных карточек каталога.
+  // Повторная генерация возможна только кнопкой: autoFurnishedFor хранит размеры.
+  useEffect(() => {
+    const { room } = project;
+    if (room.widthMm <= 0 || room.depthMm <= 0) return;
+    const key = roomSetKey(room);
+    if (project.autoFurnishedFor === key) return;
+    if (project.furniture.length > 0) {
+      update({ autoFurnishedFor: key });
+      return;
+    }
+    const set = buildRoomSet(room, project.roomKind);
+    if (set.items.length === 0) {
+      update({ autoFurnishedFor: key });
+      return;
+    }
+    update((current) => applyRoomSet(current, set));
+  }, [
+    project.room.widthMm,
+    project.room.depthMm,
+    project.roomKind,
+    project.autoFurnishedFor,
+    project.furniture.length,
+    update,
+  ]);
 
   function navigate(target: SectionId) {
     setSection(target);
