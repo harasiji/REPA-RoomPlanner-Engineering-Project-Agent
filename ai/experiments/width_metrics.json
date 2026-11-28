@@ -1,0 +1,121 @@
+{
+  "source": "ARKitScenes 3DOD",
+  "license": "https://github.com/apple/ARKitScenes/blob/main/LICENSE",
+  "split": "по visit_id, без утечки кадров одной комнаты",
+  "target": "реальная ширина предмета в мм из 3D-бокса",
+  "baselineMedianMaeMm": 205.6,
+  "best": {
+    "maeMm": 195.7,
+    "medianMm": 117.3,
+    "medianRelativePct": 20.4,
+    "frames": 738
+  },
+  "history": [
+    {
+      "maeMm": 258.9,
+      "medianMm": 193.1,
+      "medianRelativePct": 31.6,
+      "frames": 738,
+      "epoch": 1,
+      "loss": 53.087
+    },
+    {
+      "maeMm": 216.6,
+      "medianMm": 116.8,
+      "medianRelativePct": 19.3,
+      "frames": 738,
+      "epoch": 2,
+      "loss": 1.3828
+    },
+    {
+      "maeMm": 203.1,
+      "medianMm": 141.1,
+      "medianRelativePct": 23.2,
+      "frames": 738,
+      "epoch": 3,
+      "loss": 0.4679
+    },
+    {
+      "maeMm": 200.7,
+      "medianMm": 125.0,
+      "medianRelativePct": 21.9,
+      "frames": 738,
+      "epoch": 4,
+      "loss": 0.2097
+    },
+    {
+      "maeMm": 199.8,
+      "medianMm": 144.3,
+      "medianRelativePct": 23.2,
+      "frames": 738,
+      "epoch": 5,
+      "loss": 0.155
+    },
+    {
+      "maeMm": 196.5,
+      "medianMm": 134.6,
+      "medianRelativePct": 21.6,
+      "frames": 738,
+      "epoch": 6,
+      "loss": 0.1379
+    },
+    {
+      "maeMm": 195.7,
+      "medianMm": 117.3,
+      "medianRelativePct": 20.4,
+      "frames": 738,
+      "epoch": 7,
+      "loss": 0.1287
+    },
+    {
+      "maeMm": 199.1,
+      "medianMm": 136.3,
+      "medianRelativePct": 21.3,
+      "frames": 738,
+      "epoch": 8,
+      "loss": 0.1213
+    },
+    {
+      "maeMm": 197.2,
+      "medianMm": 133.7,
+      "medianRelativePct": 21.8,
+      "frames": 738,
+      "epoch": 9,
+      "loss": 0.1245
+    },
+    {
+      "maeMm": 198.5,
+      "medianMm": 131.2,
+      "medianRelativePct": 21.6,
+      "frames": 738,
+      "epoch": 10,
+      "loss": 0.1125
+    },
+    {
+      "maeMm": 196.5,
+      "medianMm": 127.0,
+      "medianRelativePct": 20.8,
+      "frames": 738,
+      "epoch": 11,
+      "loss": 0.1094
+    },
+    {
+      "maeMm": 200.1,
+      "medianMm": 115.4,
+      "medianRelativePct": 20.5,
+      "frames": 738,
+      "epoch": 12,
+      "loss": 0.1061
+    }
+  ],
+  "categories": [
+    "диван",
+    "кровать",
+    "стеллаж",
+    "стол",
+    "стул",
+    "табурет",
+    "телевизор",
+    "шкаф"
+  ]
+}
