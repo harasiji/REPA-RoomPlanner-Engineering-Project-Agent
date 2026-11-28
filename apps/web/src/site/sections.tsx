@@ -2,6 +2,8 @@ import { useState } from "react";
 import { checkDepthQuality, recognizeFurniture } from "../models/inference";
 import type { DepthQuality, Detection, RecognitionResult } from "../models/inference";
 import { Button, Card, NumberField, PlanSvg, SelectField, StatusTag, TextField } from "./components";
+import { catalogItemToFurniture, mergeCatalogOffers, stolplitCatalog } from "./catalog";
+import type { CatalogItem } from "./catalog";
 import { matchOffer, parseOffers } from "./offers";
 import type { ProjectStore } from "./state";
 import type {
@@ -367,6 +369,27 @@ export function ConstraintsSection({ store, onNavigate }: SectionProps) {
 export function FurnitureSection({ store, onNavigate }: SectionProps) {
   const { project, update } = store;
   const [draft, setDraft] = useState({ title: "", widthMm: 0, depthMm: 0, heightMm: 0, priceRub: 0, owned: true });
+  const [catalogCategory, setCatalogCategory] = useState("all");
+  const [catalogQuery, setCatalogQuery] = useState("");
+  const catalogCategories = [...new Set(stolplitCatalog.items.map((item) => item.category))];
+  const visibleCatalog = stolplitCatalog.items.filter((item) =>
+    (catalogCategory === "all" || item.category === catalogCategory) &&
+    (catalogQuery.trim() === "" || item.title.toLowerCase().includes(catalogQuery.trim().toLowerCase())),
+  );
+
+  function addCatalogItems(items: CatalogItem[], toPlan: boolean) {
+    update((current) => {
+      const existing = new Set(current.furniture.map((item) => item.id));
+      const additions = items
+        .filter((item) => !existing.has(`catalog-${item.id}`))
+        .map(catalogItemToFurniture);
+      return {
+        furniture: [...current.furniture, ...additions],
+        selectedIds: toPlan ? [...new Set([...current.selectedIds, ...additions.map((item) => item.id)])] : current.selectedIds,
+        shopOffers: mergeCatalogOffers(current.shopOffers),
+      };
+    });
+  }
 
   function addItem(item: Omit<FurnitureItem, "id" | "category" | "source" | "verified" | "priority"> & Partial<Pick<FurnitureItem, "id" | "category" | "source" | "verified" | "priority">>) {
     update((current) => ({
@@ -428,6 +451,59 @@ export function FurnitureSection({ store, onNavigate }: SectionProps) {
         verified: false,
         priority: 2,
       })} />
+
+      <Card
+        title={`Каталог ${stolplitCatalog.shop}`}
+        subtitle={`${stolplitCatalog.count} позиций · размеры в мм · снимок от ${new Date(stolplitCatalog.parsedAt).toLocaleDateString("ru-RU")}`}
+      >
+        <p className="hint">
+          Реальные карточки из sitemap магазина. Габариты переведены в миллиметры; цена и наличие
+          соответствуют моменту снимка — перепроверьте перед покупкой.
+        </p>
+        <div className="field-grid field-grid--four">
+          <TextField label="Поиск" value={catalogQuery} onChange={setCatalogQuery} placeholder="Например, диван" />
+          <SelectField
+            label="Категория"
+            value={catalogCategory}
+            options={[{ value: "all", label: "Все" }, ...catalogCategories.map((category) => ({ value: category, label: category }))]}
+            onChange={setCatalogCategory}
+          />
+        </div>
+        <div className="inline-actions">
+          <Button variant="secondary" onClick={() => addCatalogItems(visibleCatalog, false)} disabled={visibleCatalog.length === 0}>
+            Добавить видимые в список
+          </Button>
+          <Button variant="secondary" onClick={() => addCatalogItems(visibleCatalog, true)} disabled={visibleCatalog.length === 0}>
+            Добавить видимые в чертёж
+          </Button>
+        </div>
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr><th>Позиция</th><th>Габариты, мм</th><th>Материал</th><th>Цена</th><th>Наличие</th><th /></tr>
+            </thead>
+            <tbody>
+              {visibleCatalog.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <strong>{item.title}</strong>
+                    <small>{item.category} · {item.sku}</small>
+                    <a href={item.url} target="_blank" rel="noreferrer">Карточка</a>
+                  </td>
+                  <td className="data-table__numbers">{item.widthMm} × {item.depthMm} × {item.heightMm}</td>
+                  <td>{MATERIAL_LABELS[item.material]}{item.materialRaw === "" ? null : <small>{item.materialRaw}</small>}</td>
+                  <td>{formatRub(item.priceRub)}</td>
+                  <td>{item.availability}</td>
+                  <td>
+                    <button type="button" className="link-button" onClick={() => addCatalogItems([item], false)}>В список</button>
+                    <button type="button" className="link-button" onClick={() => addCatalogItems([item], true)}>В чертёж</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <Card title="Список мебели" subtitle={`${project.furniture.length} позиций · размеры в мм`}>
         <div className="table-scroll">
@@ -596,6 +672,11 @@ export function ProcurementSection({ store, onNavigate }: SectionProps) {
           <SelectField label="Для позиции" value={target?.id ?? ""} options={targets.map((item) => ({ value: item.id, label: item.title }))} onChange={setTargetId} />
           <SelectField label="Материал" value={materialFilter} options={[{ value: "all" as const, label: "Любой" }, ...(Object.keys(MATERIAL_LABELS) as Material[]).map((key) => ({ value: key, label: MATERIAL_LABELS[key] }))]} onChange={setMaterialFilter} />
           <NumberField label="Цена до" value={maxPrice} step={100} suffix="₽" onChange={setMaxPrice} />
+        </div>
+        <div className="inline-actions">
+          <Button variant="secondary" onClick={() => update({ shopOffers: mergeCatalogOffers(project.shopOffers) })}>
+            Обновить каталог {stolplitCatalog.shop}
+          </Button>
         </div>
         <div className="table-scroll">
           <table className="data-table">

@@ -41,7 +41,7 @@
 ```sh
 cd apps/web
 npm run cap:sync      # npm run build && cap sync
-npm run android:open  # Android Studio (нужны JDK 17 и Android SDK 36)
+npm run android:open  # Android Studio (нужны JDK 21 и Android SDK 36)
 npm run ios:open      # Xcode (только macOS)
 ```
 
@@ -51,8 +51,9 @@ Workflow `.github/workflows/native-release.yml` запускается по те
 
 1. `web` — Node.js 22, Rust + `wasm32-unknown-unknown`, `wasm-pack`, `npm ci`,
    `npm run wasm:build`, `npm run build`; артефакт `web-dist`.
-2. `android` — JDK 21 (Capacitor 8), Android SDK 36, `npx cap sync android`, `assembleDebug`;
-   артефакт `REPA-debug.apk` (подписан debug-ключом, пригоден для установки).
+2. `android` — JDK 17 для `setup-android`/`sdkmanager`, затем JDK 21 для Capacitor 8 и Gradle;
+   Android SDK 36, `npx cap sync android`, `assembleDebug`; артефакт `REPA-debug.apk`
+   (подписан debug-ключом, пригоден для установки).
 3. `ios` — macOS, `npx cap sync ios`; при наличии секретов подписи собирается `REPA.ipa`,
    иначе — `REPA-simulator.zip` без подписи.
 4. `release` — `softprops/action-gh-release` прикладывает `.apk`, `.ipa` и `.zip` к релизу.

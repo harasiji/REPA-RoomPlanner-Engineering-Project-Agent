@@ -9,6 +9,8 @@
   },
   "scripts": {
     "models:sync": "node scripts/sync-runtime-assets.mjs",
+    "catalog:stolplit": "node scripts/parse-stolplit.mjs",
+    "catalog:test": "node --test scripts/parse-stolplit.test.mjs",
     "wasm:build": "wasm-pack build ../../crates/web-bridge --target web --release --out-dir ../../apps/web/generated/web-bridge --out-name web_bridge",
     "predev": "npm run models:sync",
     "dev": "vite",
