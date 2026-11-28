@@ -24,6 +24,10 @@ dev = [
     "pytest>=8.3,<9",
     "ruff>=0.6,<1",
 ]
+# Нужна только для подготовки снимков из ARKitScenes (ai/datasets/arkit_scenes.py).
+datasets = [
+    "Pillow>=10,<12",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

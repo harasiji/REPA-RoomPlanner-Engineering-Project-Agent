@@ -19,6 +19,10 @@ venv/
 *.safetensors
 *.npz
 
+# Локальный кэш наборов данных (сырые сканы и снимки)
+ai/datasets/.cache/
+ai/artifacts/
+
 # Web app
 node_modules/
 dist/
