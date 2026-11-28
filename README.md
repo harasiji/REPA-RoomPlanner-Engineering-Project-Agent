@@ -12,7 +12,7 @@
 > Node.js в окружении инициализации отсутствует.
 
 **Удалённый репозиторий:** <git@github.com:harasiji/REPA-RoomPlanner-Engineering-Project-Agent.git>  
-**Ветка:** `main` (отслеживает `origin/main`) · **Файлов в Git:** 153 · **Коммитов:** 8 · **Последние изменения:** переход на веб-приложение, Rust → WASM и ONNX Runtime Web
+**Ветка:** `main` (отслеживает `origin/main`) · **Файлов в Git:** 153 · **Коммитов:** 9 · **Последние изменения:** переход на веб-приложение, Rust → WASM и ONNX Runtime Web
 
 ## Что уже есть на данный момент
 
