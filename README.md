@@ -2,10 +2,29 @@
 
 Мультиплатформенная система проектирования меблировки реальных помещений.
 
-> **Статус репозитория: инициализация каркаса (этап 0).**
-> Приложение не реализовано. Присутствуют структура каталогов, документация и минимальные
-> компилируемые заглушки библиотек. Нижеперечисленные возможности являются целью продукта,
-> а не готовой функциональностью.
+> **Статус: этап 0 — каркас зафиксирован в Git и отправлен на удалённый репозиторий.**
+>
+> Приложение не реализовано. В репозитории есть структура каталогов, документация,
+> минимальные заглушки библиотек и контракты. Возможности ниже — цель продукта, а не
+> готовая функциональность. Компиляция Rust **не подтверждена**: `cargo check` прервался
+> из-за отсутствия системного линкера `cc` на хосте.
+
+**Удалённый репозиторий:** <git@github.com:harasiji/REPA-RoomPlanner-Engineering-Project-Agent.git>  
+**Ветка:** `main` (отслеживает `origin/main`) · **Файлов в Git:** 159 · **Коммитов:** 2  
+**Последний коммит:** `b7d5d38` — добавлен `Cargo.lock`
+
+## Что уже есть на данный момент
+
+| Состояние | Что присутствует |
+| --- | --- |
+| **[РЕАЛИЗОВАНО]** | Git-репозиторий с origin, ветка `main`, 2 запушенных коммита |
+| **[РЕАЛИЗОВАНО]** | корневые документы, `AGENTS.md`, ignore- и editor-конфиги |
+| **[РЕАЛИЗОВАНО]** | Rust workspace: 17 библиотек (`Cargo.toml` + `src/lib.rs`) и `Cargo.lock` |
+| **[РЕАЛИЗОВАНО]** | каркасы Android (Kotlin/Compose) и iOS (Swift/SwiftUI) без претензии на сборку |
+| **[РЕАЛИЗОВАНО]** | ML Lab: структура, `pyproject.toml`, манифест модели и его валидация |
+| **[РЕАЛИЗОВАНО]** | JSON-схема манифеста модели в `models/registry/` |
+| **[РЕАЛИЗОВАНО]** | 19 обязательных документов + ADR и описание алгоритмов |
+| **[ПЛАНИРУЕТСЯ]** | бизнес-логика ядра, экраны, ML-пайплайны, синхронизация, экспорт |
 
 ## Цель продукта (планируется)
 
@@ -37,7 +56,7 @@ Python Runtime **не** является частью мобильного пр�
 ## Структура
 
 ```text
-roomplanner/
+REPA/
 ├── apps/mobile/       # Android (Kotlin/Compose) и iOS (Swift/SwiftUI) каркасы
 ├── backend/           # зарезервировано под серверные сервисы (пока вне workspace)
 ├── crates/            # 17 библиотек Rust: ядро, геометрия, ML-runtime, bridge и т.д.
@@ -53,16 +72,31 @@ roomplanner/
 
 ## Работа с репозиторием
 
+```sh
+git clone git@github.com:harasiji/REPA-RoomPlanner-Engineering-Project-Agent.git
+cd REPA-RoomPlanner-Engineering-Project-Agent
+git status --short --branch   # main...origin/main
+```
+
 Правила для агентов и разработчиков: [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md).
 Карта документации: [docs/README.md](docs/README.md).
 
-Ожидаемые команды после установки инструментов (сейчас не проверялись — Rust отсутствует в окружении):
+Команды проверки и их текущий статус:
+
+| Проверка | Статус |
+| --- | --- |
+| `cargo metadata --format-version 1` | не запускалась в окружении с Rust |
+| `cargo check --workspace` | запускалась, прервана: `linker cc not found` (нужен `sudo dnf install gcc glibc-devel`) |
+| `python3 -m compileall -q ai` | пройдена |
+| тесты манифеста (`ai/tests/`) | 4/4 пройдены напрямую; `pytest` не установлен |
+| разбор TOML/JSON, ссылок, поиск секретов | пройдены |
+| сборка Android / iOS | не выполнялась: Android SDK и Xcode недоступны |
+
+После установки C-линкера повтори:
 
 ```sh
-cargo metadata --format-version 1 >/dev/null
 cargo check --workspace
-python3 -m compileall -q ai
-python3 -c "import tomllib; tomllib.load(open('Cargo.toml','rb')); tomllib.load(open('ai/pyproject.toml','rb'))"
+cargo test --workspace
 ```
 
 ## Обозначения статуса в документах
