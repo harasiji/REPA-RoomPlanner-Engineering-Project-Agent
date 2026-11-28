@@ -1,6 +1,8 @@
 """Валидация манифеста модели перед публикацией артефакта.
 
-[РЕАЛИЗОВАНО] проверка обязательных полей, семантической версии и формата SHA-256.
+[РЕАЛИЗОВАНО] проверка обязательных полей, семантической версии и формата SHA-256,
+а также отклонение заглушки из нулей: манифест с такой контрольной суммой не может
+быть опубликован, пока не будет экспортирован настоящий ONNX-артефакт.
 """
 
 from __future__ import annotations
@@ -9,6 +11,7 @@ import re
 
 _VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_PLACEHOLDER_SHA256 = "0" * 64
 
 REQUIRED_FIELDS = (
     "name",
@@ -37,5 +40,7 @@ def validate_manifest_data(data: dict) -> list[str]:
     if "sha256" in data and isinstance(data["sha256"], str):
         if not _SHA256.match(data["sha256"]):
             errors.append("sha256 должен содержать 64 шестнадцатеричных символа в нижнем регистре")
+        elif data["sha256"] == _PLACEHOLDER_SHA256:
+            errors.append("sha256 является заглушкой: замените её после экспорта ONNX")
 
     return errors

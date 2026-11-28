@@ -1,0 +1,13 @@
+{
+  "name": "yolo11n-seg",
+  "task": "segmentation",
+  "version": "0.1.0",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source": "https://github.com/ultralytics/ultralytics (yolo11n-seg.pt)",
+  "license": "AGPL-3.0",
+  "input_schema": "rgb-image/v1",
+  "output_schema": "masks/v1",
+  "calibrated": false,
+  "validation_status": "not_validated",
+  "notes": "Кандидат на сегментацию мебели и проёмов. Веса и ONNX не загружены, sha256 — заглушка. AGPL-3.0 требует правовой проверки перед коммерческим использованием."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "depth-anything-v2-small",
+  "task": "depth",
+  "version": "0.1.0",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source": "https://github.com/DepthAnything/Depth-Anything-V2 (Small checkpoint)",
+  "license": "Apache-2.0",
+  "input_schema": "rgb-image/v1",
+  "output_schema": "relative-depth/v1",
+  "calibrated": false,
+  "validation_status": "not_validated",
+  "notes": "Кандидат на оценку глубины. Small — Apache-2.0 согласно README проекта; версии Base/Large/Giant имеют CC-BY-NC-4.0 и сюда не включены. Модель даёт относительную глубину: без калибровки результат не является физическим измерением. Веса и ONNX не загружены, sha256 — заглушка."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "yolo11n",
+  "task": "detection",
+  "version": "0.1.0",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source": "https://github.com/ultralytics/ultralytics (yolo11n.pt)",
+  "license": "AGPL-3.0",
+  "input_schema": "rgb-image/v1",
+  "output_schema": "detections/v1",
+  "calibrated": false,
+  "validation_status": "not_validated",
+  "notes": "Кандидат на детекцию мебели. Веса и ONNX-артефакт не загружены, sha256 — заглушка. Лицензия подтверждена в LICENSE репозитория Ultralytics; AGPL-3.0 требует правовой проверки перед коммерческим использованием."
+}

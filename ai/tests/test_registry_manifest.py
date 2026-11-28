@@ -42,3 +42,9 @@ def test_missing_required_field_is_rejected() -> None:
     """Обязательные поля не могут отсутствовать."""
     invalid = {key: value for key, value in VALID_DATA.items() if key != "sha256"}
     assert any("sha256" in error for error in validate_manifest_data(invalid))
+
+
+def test_placeholder_sha256_is_rejected() -> None:
+    """Манифест с заглушкой вместо контрольной суммы не публикуется."""
+    invalid = dict(VALID_DATA, sha256="0" * 64)
+    assert any("заглушкой" in error for error in validate_manifest_data(invalid))

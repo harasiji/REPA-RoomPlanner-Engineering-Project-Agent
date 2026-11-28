@@ -21,7 +21,11 @@
       "enum": ["detection", "segmentation", "depth", "classification", "material"]
     },
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "const": "0000000000000000000000000000000000000000000000000000000000000000" }
+    },
     "source": { "type": "string", "minLength": 1 },
     "license": { "type": "string", "minLength": 1 },
     "input_schema": { "type": "string", "minLength": 1 },
