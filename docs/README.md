@@ -21,6 +21,7 @@
 - [SYSTEM_ARCHITECTURE.md](architecture/SYSTEM_ARCHITECTURE.md) — компоненты и зависимости.
 - [DATA_FLOW.md](architecture/DATA_FLOW.md) — путь данных от сканирования до экспорта.
 - [NATIVE_BRIDGE.md](architecture/NATIVE_BRIDGE.md) — Kotlin/Swift ↔ Rust ↔ ONNX, компромиссы FFI.
+- [AR_RECOGNITION.md](architecture/AR_RECOGNITION.md) — набросок подключения AR-распознавания.
 - [RUST_CORE.md](architecture/RUST_CORE.md) — 17 библиотек ядра.
 - [AI_ARCHITECTURE.md](architecture/AI_ARCHITECTURE.md) — ML Lab и исполнение моделей.
 - [OFFLINE_FIRST.md](architecture/OFFLINE_FIRST.md) — локальный приоритет и синхронизация.
