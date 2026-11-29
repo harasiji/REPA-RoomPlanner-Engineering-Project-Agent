@@ -1,0 +1,15 @@
+{
+  "name": "room-size-arkit",
+  "task": "rooms",
+  "version": "0.1.0",
+  "sha256": "2401c783109a0f9f6359e049f99177414eccf85f3a4f8bb57bf3f525a7320837",
+  "artifact_path": "models/artifacts/rooms/room-size-arkit/0.1.0/model.onnx",
+  "opset": 13,
+  "source": "обучено на ARKitScenes 3DOD: ai/datasets/arkit_rooms.py, ai/model_lab/rooms/train.py",
+  "license": "Apple Dataset License",
+  "input_schema": "room-size/v1: image float32 [1,3,128,128], depth float32 [1,1,128,128]",
+  "output_schema": "dimensions/v1: float32 [1,3] — ширина, глубина, высота в мм",
+  "calibrated": false,
+  "validation_status": "not_validated",
+  "notes": "Регрессор по одному фото и относительной глубине Depth Anything V2. Обучен на 501 кадре ARKitScenes, проверен на 245 кадрах другой комнаты: MAE 1011 мм против 1112 мм у медианного baseline; высота предсказывается заметно точнее ширины и глубины. Без калибровки результат — гипотеза до подтверждения пользователем, не измерение."
+}

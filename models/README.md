@@ -3,11 +3,12 @@
 **[ПРИНЯТО]** в репозитории хранятся только метаданные и манифесты; бинарные веса
 (ONNX, PyTorch) в Git не попадают. Модели исполняются в браузере через ONNX Runtime Web.
 
-**[РЕАЛИЗОВАНО]** два манифеста с настоящими sha256: `yolo11n-seg` (segmentation) и
-`depth-anything-v2-small` (depth). Локальные ONNX-артефакты лежат в `models/artifacts/`,
-игнорируются Git и публикуются в `apps/web/public/models/` сценарием
-`apps/web/scripts/sync-runtime-assets.mjs`. Оба манифеста проходят
-`ai/registry/validation.py` и JSON-схему `models/registry/model-manifest.schema.json`.
+**[РЕАЛИЗОВАНО]** три манифеста с настоящими sha256: `yolo11n-seg` (segmentation),
+`depth-anything-v2-small` (depth) и `room-size-arkit` (rooms, обучен на ARKitScenes).
+Локальные ONNX-артефакты лежат в `models/artifacts/`, игнорируются Git и публикуются
+в `apps/web/public/models/` сценарием `apps/web/scripts/sync-runtime-assets.mjs`.
+Все манифесты проходят `ai/registry/validation.py` и JSON-схему
+`models/registry/model-manifest.schema.json`.
 
 Кандидат `yolo11n` (detection) удалён: для него не было экспортировано ONNX и его
 `sha256`-заглушка корректно отклонялась валидатором. Это не означает отказ от детекции —
@@ -19,6 +20,7 @@ models/
 ├── catalog/                 # по одной версии на каталог задачи
 │   ├── segmentation/
 │   ├── depth/
+│   ├── rooms/
 │   └── material/
 ├── artifacts/               # локальные ONNX-файлы, не в Git
 ├── staging/                 # кандидаты после экспорта, до проверки
@@ -52,3 +54,10 @@ cd apps/web && npm run models:sync
 
 `yolo11n-seg` — AGPL-3.0, перед коммерческим использованием нужна правовая проверка.
 Depth Anything V2 Small — Apache-2.0 и даёт только относительную глубину.
+`room-size-arkit` обучен на ARKitScenes (Apple Dataset License) и даёт гипотезу
+размеров комнаты по одному фото; без калибровки это не измерение.
+
+Локально обученный регрессор комнаты копируется из `ai/artifacts/room_size.onnx` в
+`models/artifacts/rooms/room-size-arkit/0.1.0/model.onnx` и публикуется тем же
+`npm run models:sync`. Сборки без артефакта продолжают работать: оценка размеров
+по фото показывает ошибку загрузки модели.

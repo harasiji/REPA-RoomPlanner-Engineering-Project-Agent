@@ -1,6 +1,6 @@
 export interface ModelDescriptor {
   id: string;
-  task: "segmentation" | "depth";
+  task: "segmentation" | "depth" | "rooms";
   url: string;
   sha256: string;
   dataSha256?: string;
@@ -33,5 +33,15 @@ export const MODEL_CATALOG: ModelDescriptor[] = [
     opset: 21,
     input: "float32 [batch,3,height,width]",
     output: "относительная глубина [batch,height,width]",
+  },
+  {
+    id: "room-size-arkit",
+    task: "rooms",
+    url: "/models/rooms/room-size-arkit/0.1.0/model.onnx",
+    sha256: "2401c783109a0f9f6359e049f99177414eccf85f3a4f8bb57bf3f525a7320837",
+    license: "Apple Dataset License",
+    opset: 13,
+    input: "image float32 [1,3,128,128], depth float32 [1,1,128,128]",
+    output: "dimensionsMm float32 [1,3]",
   },
 ];

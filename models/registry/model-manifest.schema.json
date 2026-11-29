@@ -18,7 +18,7 @@
     "name": { "type": "string", "minLength": 1 },
     "task": {
       "type": "string",
-      "enum": ["detection", "segmentation", "depth", "classification", "material"]
+      "enum": ["detection", "segmentation", "depth", "classification", "material", "rooms"]
     },
     "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "sha256": {

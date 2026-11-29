@@ -250,3 +250,151 @@ export async function checkDepthQuality(blob: Blob, detections: Detection[]): Pr
     return { spread, stable: spread <= 0.18 };
   });
 }
+
+const ROOM_SIZE = 128;
+
+export interface RoomEstimate {
+  widthMm: number;
+  depthMm: number;
+  heightMm: number;
+}
+
+let roomSession: ort.InferenceSession | null = null;
+
+async function loadRoomSession(): Promise<ort.InferenceSession> {
+  if (roomSession === null) {
+    const model = MODEL_CATALOG.find((item) => item.id === "room-size-arkit");
+    if (model === undefined) throw new Error("Модель размеров комнаты не найдена в каталоге");
+    const bytes = await fetchVerified(model.url, model.sha256);
+    roomSession = await ort.InferenceSession.create(bytes, {
+      executionProviders: ["wasm"],
+      graphOptimizationLevel: "all",
+    });
+  }
+  return roomSession;
+}
+
+interface PreparedRoomImage {
+  pixels640: Float32Array;
+  pixels128: Float32Array;
+  padX: number;
+  padY: number;
+  drawWidth: number;
+  drawHeight: number;
+}
+
+function toNchw(rgba: Uint8ClampedArray, size: number): Float32Array {
+  const pixels = new Float32Array(3 * size * size);
+  const plane = size * size;
+  for (let index = 0; index < plane; index += 1) {
+    const source = index * 4;
+    pixels[index] = rgba[source]! / 255;
+    pixels[plane + index] = rgba[source + 1]! / 255;
+    pixels[2 * plane + index] = rgba[source + 2]! / 255;
+  }
+  return pixels;
+}
+
+async function prepareRoomImage(blob: Blob): Promise<PreparedRoomImage> {
+  const bitmap = await createImageBitmap(blob);
+  const canvas = document.createElement("canvas");
+  canvas.width = INPUT_SIZE;
+  canvas.height = INPUT_SIZE;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (context === null) throw new Error("Canvas 2D недоступен");
+  context.fillStyle = "rgb(114, 114, 114)";
+  context.fillRect(0, 0, INPUT_SIZE, INPUT_SIZE);
+  const scale = Math.min(INPUT_SIZE / bitmap.width, INPUT_SIZE / bitmap.height);
+  const drawWidth = bitmap.width * scale;
+  const drawHeight = bitmap.height * scale;
+  const padX = (INPUT_SIZE - drawWidth) / 2;
+  const padY = (INPUT_SIZE - drawHeight) / 2;
+  context.drawImage(bitmap, padX, padY, drawWidth, drawHeight);
+  bitmap.close();
+
+  const small = document.createElement("canvas");
+  small.width = ROOM_SIZE;
+  small.height = ROOM_SIZE;
+  const smallContext = small.getContext("2d", { willReadFrequently: true });
+  if (smallContext === null) throw new Error("Canvas 2D недоступен");
+  smallContext.drawImage(canvas, 0, 0, ROOM_SIZE, ROOM_SIZE);
+  return {
+    pixels640: toNchw(context.getImageData(0, 0, INPUT_SIZE, INPUT_SIZE).data, INPUT_SIZE),
+    pixels128: toNchw(smallContext.getImageData(0, 0, ROOM_SIZE, ROOM_SIZE).data, ROOM_SIZE),
+    padX,
+    padY,
+    drawWidth,
+    drawHeight,
+  };
+}
+
+function percentile(values: Float32Array, fraction: number): number {
+  const sorted = Array.from(values).sort((a, b) => a - b);
+  if (sorted.length === 0) return 0;
+  const index = Math.min(sorted.length - 1, Math.floor(fraction * (sorted.length - 1)));
+  return sorted[index] ?? 0;
+}
+
+/**
+ * Оценка габаритов комнаты по одному фото. Depth Anything V2 даёт относительную
+ * глубину, поэтому результат регрессора — гипотеза до подтверждения пользователем.
+ */
+export async function estimateRoomDimensions(blob: Blob): Promise<RoomEstimate> {
+  const prepared = await prepareRoomImage(blob);
+  const depthModel = await loadDepthSession();
+  const depthOutput = await depthModel.run({
+    pixel_values: new ort.Tensor("float32", prepared.pixels640, [1, 3, INPUT_SIZE, INPUT_SIZE]),
+  });
+  const depthTensor = depthOutput.predicted_depth ?? depthOutput[Object.keys(depthOutput)[0]!];
+  if (depthTensor === undefined || depthTensor.data instanceof BigInt64Array) {
+    throw new Error("Модель глубины не вернула тензор");
+  }
+  const raw = depthTensor.data as Float32Array;
+  const mapWidth = depthTensor.dims[3] ?? DEPTH_SIZE;
+  const mapHeight = depthTensor.dims[2] ?? DEPTH_SIZE;
+
+  // Приводим карту к входу регрессора и обнуля поля letterbox, как при обучении.
+  const depth = new Float32Array(ROOM_SIZE * ROOM_SIZE);
+  for (let row = 0; row < ROOM_SIZE; row += 1) {
+    for (let column = 0; column < ROOM_SIZE; column += 1) {
+      const canvasX = ((column + 0.5) * INPUT_SIZE) / ROOM_SIZE;
+      const canvasY = ((row + 0.5) * INPUT_SIZE) / ROOM_SIZE;
+      const inside =
+        canvasX >= prepared.padX &&
+        canvasX <= prepared.padX + prepared.drawWidth &&
+        canvasY >= prepared.padY &&
+        canvasY <= prepared.padY + prepared.drawHeight;
+      if (!inside) continue;
+      const sourceX = Math.min(mapWidth - 1, Math.floor(((column + 0.5) * mapWidth) / ROOM_SIZE));
+      const sourceY = Math.min(mapHeight - 1, Math.floor(((row + 0.5) * mapHeight) / ROOM_SIZE));
+      depth[row * ROOM_SIZE + column] = raw[sourceY * mapWidth + sourceX] ?? 0;
+    }
+  }
+  const low = percentile(depth, 0.02);
+  const high = percentile(depth, 0.98);
+  const normalized = new Float32Array(depth.length);
+  for (let index = 0; index < depth.length; index += 1) {
+    const value = depth[index] ?? 0;
+    normalized[index] = Math.max(0, Math.min(1, (value - low) / Math.max(high - low, 1e-6)));
+  }
+
+  const session = await loadRoomSession();
+  const output = await session.run({
+    image: new ort.Tensor("float32", prepared.pixels128, [1, 3, ROOM_SIZE, ROOM_SIZE]),
+    depth: new ort.Tensor("float32", normalized, [1, 1, ROOM_SIZE, ROOM_SIZE]),
+  });
+  const tensor = output.dimensionsMm ?? output[Object.keys(output)[0]!];
+  if (tensor === undefined || tensor.data instanceof BigInt64Array) {
+    throw new Error("Модель размеров комнаты не вернула тензор");
+  }
+  const values = tensor.data as Float32Array;
+  const clamp = (value: number, min: number, max: number): number => {
+    const rounded = Math.round((Number.isFinite(value) ? value : 0) / 10) * 10;
+    return Math.max(min, Math.min(max, rounded));
+  };
+  return {
+    widthMm: clamp(values[0] ?? 0, 1000, 15000),
+    depthMm: clamp(values[1] ?? 0, 1000, 15000),
+    heightMm: clamp(values[2] ?? 0, 1800, 4000),
+  };
+}

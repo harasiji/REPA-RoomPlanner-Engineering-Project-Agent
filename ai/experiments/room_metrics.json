@@ -1,0 +1,221 @@
+{
+  "source": "ARKitScenes 3DOD, облако точек RGB-D",
+  "license": "https://github.com/apple/ARKitScenes/blob/main/LICENSE",
+  "split": "по visit_id, без утечки кадров одной комнаты",
+  "target": "реальные размеры комнаты в мм",
+  "baselineMedianMaeMm": 1112.1,
+  "baselineMediansMm": {
+    "widthMm": 6058,
+    "depthMm": 5192,
+    "heightMm": 2486
+  },
+  "best": {
+    "maeMm": 1011.0,
+    "medianMm": 742.7,
+    "medianRelativePct": 14.1,
+    "perDimensionMaeMm": {
+      "widthMm": 1488.0,
+      "depthMm": 1357.1,
+      "heightMm": 188.1
+    },
+    "frames": 245
+  },
+  "history": [
+    {
+      "maeMm": 3708.0,
+      "medianMm": 3191.8,
+      "medianRelativePct": 72.9,
+      "perDimensionMaeMm": {
+        "widthMm": 5275.9,
+        "depthMm": 4471.9,
+        "heightMm": 1376.2
+      },
+      "frames": 245,
+      "epoch": 1,
+      "loss": 1.1033
+    },
+    {
+      "maeMm": 3222.6,
+      "medianMm": 2538.0,
+      "medianRelativePct": 58.4,
+      "perDimensionMaeMm": {
+        "widthMm": 4600.0,
+        "depthMm": 4005.5,
+        "heightMm": 1062.4
+      },
+      "frames": 245,
+      "epoch": 2,
+      "loss": 0.1346
+    },
+    {
+      "maeMm": 1923.1,
+      "medianMm": 852.2,
+      "medianRelativePct": 28.5,
+      "perDimensionMaeMm": {
+        "widthMm": 2681.1,
+        "depthMm": 2620.9,
+        "heightMm": 467.4
+      },
+      "frames": 245,
+      "epoch": 3,
+      "loss": 0.0873
+    },
+    {
+      "maeMm": 1290.5,
+      "medianMm": 967.1,
+      "medianRelativePct": 18.5,
+      "perDimensionMaeMm": {
+        "widthMm": 2019.4,
+        "depthMm": 1700.5,
+        "heightMm": 151.5
+      },
+      "frames": 245,
+      "epoch": 4,
+      "loss": 0.0871
+    },
+    {
+      "maeMm": 1183.7,
+      "medianMm": 821.5,
+      "medianRelativePct": 16.3,
+      "perDimensionMaeMm": {
+        "widthMm": 1837.9,
+        "depthMm": 1535.2,
+        "heightMm": 178.0
+      },
+      "frames": 245,
+      "epoch": 5,
+      "loss": 0.0803
+    },
+    {
+      "maeMm": 1105.8,
+      "medianMm": 614.3,
+      "medianRelativePct": 13.4,
+      "perDimensionMaeMm": {
+        "widthMm": 1682.7,
+        "depthMm": 1481.0,
+        "heightMm": 153.8
+      },
+      "frames": 245,
+      "epoch": 6,
+      "loss": 0.0783
+    },
+    {
+      "maeMm": 1080.8,
+      "medianMm": 705.3,
+      "medianRelativePct": 16.5,
+      "perDimensionMaeMm": {
+        "widthMm": 1623.9,
+        "depthMm": 1369.1,
+        "heightMm": 249.4
+      },
+      "frames": 245,
+      "epoch": 7,
+      "loss": 0.0719
+    },
+    {
+      "maeMm": 1011.0,
+      "medianMm": 742.7,
+      "medianRelativePct": 14.1,
+      "perDimensionMaeMm": {
+        "widthMm": 1488.0,
+        "depthMm": 1357.1,
+        "heightMm": 188.1
+      },
+      "frames": 245,
+      "epoch": 8,
+      "loss": 0.0672
+    },
+    {
+      "maeMm": 1029.8,
+      "medianMm": 730.0,
+      "medianRelativePct": 13.3,
+      "perDimensionMaeMm": {
+        "widthMm": 1568.8,
+        "depthMm": 1377.1,
+        "heightMm": 143.6
+      },
+      "frames": 245,
+      "epoch": 9,
+      "loss": 0.0658
+    },
+    {
+      "maeMm": 1136.5,
+      "medianMm": 749.2,
+      "medianRelativePct": 15.1,
+      "perDimensionMaeMm": {
+        "widthMm": 1700.2,
+        "depthMm": 1557.7,
+        "heightMm": 151.8
+      },
+      "frames": 245,
+      "epoch": 10,
+      "loss": 0.065
+    },
+    {
+      "maeMm": 1030.7,
+      "medianMm": 689.0,
+      "medianRelativePct": 13.2,
+      "perDimensionMaeMm": {
+        "widthMm": 1552.1,
+        "depthMm": 1387.4,
+        "heightMm": 152.5
+      },
+      "frames": 245,
+      "epoch": 11,
+      "loss": 0.0605
+    },
+    {
+      "maeMm": 1042.6,
+      "medianMm": 677.8,
+      "medianRelativePct": 13.6,
+      "perDimensionMaeMm": {
+        "widthMm": 1563.2,
+        "depthMm": 1409.8,
+        "heightMm": 154.9
+      },
+      "frames": 245,
+      "epoch": 12,
+      "loss": 0.0575
+    },
+    {
+      "maeMm": 1040.1,
+      "medianMm": 659.5,
+      "medianRelativePct": 13.8,
+      "perDimensionMaeMm": {
+        "widthMm": 1567.4,
+        "depthMm": 1393.7,
+        "heightMm": 159.2
+      },
+      "frames": 245,
+      "epoch": 13,
+      "loss": 0.0595
+    },
+    {
+      "maeMm": 1015.0,
+      "medianMm": 715.2,
+      "medianRelativePct": 12.9,
+      "perDimensionMaeMm": {
+        "widthMm": 1494.4,
+        "depthMm": 1406.6,
+        "heightMm": 144.0
+      },
+      "frames": 245,
+      "epoch": 14,
+      "loss": 0.0609
+    },
+    {
+      "maeMm": 1123.4,
+      "medianMm": 771.1,
+      "medianRelativePct": 14.2,
+      "perDimensionMaeMm": {
+        "widthMm": 1695.1,
+        "depthMm": 1540.3,
+        "heightMm": 134.9
+      },
+      "frames": 245,
+      "epoch": 15,
+      "loss": 0.0528
+    }
+  ],
+  "caveat": "по одному фото результат является гипотезой до подтверждения пользователем"
+}

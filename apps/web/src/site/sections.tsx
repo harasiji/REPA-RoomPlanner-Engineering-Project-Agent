@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { checkDepthQuality, recognizeFurniture } from "../models/inference";
-import type { DepthQuality, Detection, RecognitionResult } from "../models/inference";
+import { checkDepthQuality, estimateRoomDimensions, recognizeFurniture } from "../models/inference";
+import type { DepthQuality, Detection, RecognitionResult, RoomEstimate } from "../models/inference";
 import { Button, Card, NumberField, PlanSvg, SelectField, StatusTag, TextField } from "./components";
 import { catalogItemToFurniture, mergeCatalogOffers, offerOverrideFromShopOffer, stolplitCatalog } from "./catalog";
 import type { CatalogItem } from "./catalog";
@@ -233,6 +233,56 @@ function PhotoRecognition({ onAdd, offers, options }: {
   );
 }
 
+function RoomPhotoEstimate({ onApply }: { onApply: (estimate: RoomEstimate) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [estimate, setEstimate] = useState<RoomEstimate | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function run() {
+    if (file === null) return;
+    setBusy(true);
+    setError("");
+    setEstimate(null);
+    try {
+      setEstimate(await estimateRoomDimensions(file));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Не удалось оценить размеры комнаты");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Размеры по фото" subtitle="Модель оценивает габариты комнаты по снимку и карте глубины">
+      <label className="field field--wide">
+        <span>Фото комнаты</span>
+        <input type="file" accept="image/*" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+      </label>
+      <div className="inline-actions">
+        <Button onClick={run} disabled={file === null || busy}>
+          {busy ? "Оцениваю…" : "Оценить размеры"}
+        </Button>
+      </div>
+      {error === "" ? null : <p className="hint">{error}</p>}
+      {estimate === null ? null : (
+        <>
+          <p className="hint">
+            <StatusTag kind="warn">Гипотеза</StatusTag> Одно фото без калибровки не даёт измерение:
+            подтвердите размеры вручную перед расстановкой.
+          </p>
+          <p>
+            Ширина {formatMm(estimate.widthMm)} · Глубина {formatMm(estimate.depthMm)} · Высота {formatMm(estimate.heightMm)}
+          </p>
+          <div className="inline-actions">
+            <Button variant="secondary" onClick={() => onApply(estimate)}>Применить размеры</Button>
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
+
 export function RoomSection({ store, onNavigate }: SectionProps) {
   const { project, update } = store;
   const [voiceText, setVoiceText] = useState("");
@@ -286,6 +336,19 @@ export function RoomSection({ store, onNavigate }: SectionProps) {
           </div>
           <p className="hint">Источник: {SOURCE_LABELS[project.roomSource]}</p>
         </Card>
+
+        <RoomPhotoEstimate
+          onApply={(estimate) => update((current) => ({
+            room: {
+              ...current.room,
+              widthMm: estimate.widthMm,
+              depthMm: estimate.depthMm,
+              heightMm: estimate.heightMm,
+            },
+            roomSource: "scan",
+            roomVerified: false,
+          }))}
+        />
 
         <Card title="Голосовой ввод" subtitle="Например: «комната 4 на 3, диван 2 метра, бюджет 80 тысяч»">
           <textarea
